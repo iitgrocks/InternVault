@@ -1,0 +1,2581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#cfe9fc" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="InternVault" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111318'/%3E%3Cpath d='M20 22h24v6H20zm0 11h16v6H20zm22 1l4 4-8 8-4-4z' fill='%231d9bf0'/%3E%3C/svg%3E" />
+<title>InternVault</title>
+<style>
+  :root {
+    --sky-top: #cfe9fc;
+    --sky-mid: #eaf5fe;
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f1f5f9;
+    --surface-glass: rgba(255, 255, 255, 0.82);
+    --ink: #0f172a;
+    --ink-2: #475569;
+    --ink-3: #94a3b8;
+    --line: rgba(15, 23, 42, 0.065);
+    --line-strong: rgba(15, 23, 42, 0.12);
+    --accent: #1d9bf0;
+    --accent-dark: #0d82d1;
+    --accent-soft: #e0f2fe;
+    --obsidian: #111318;
+    --obsidian-soft: #1f242e;
+    --ok: #10b981;
+    --ok-soft: #d1fae5;
+    --warn: #f59e0b;
+    --warn-soft: #fef3c7;
+    --danger: #ef4444;
+    --danger-soft: #fee2e2;
+    --purple: #7c3aed;
+    --purple-soft: #ede9fe;
+    --radius-xl: 28px;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-pill: 999px;
+    --shadow-card: 0 10px 30px -14px rgba(15, 38, 70, 0.12), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --shadow-dock: 0 18px 40px -10px rgba(15, 23, 42, 0.28);
+    --shadow-fab: 0 10px 24px -6px rgba(29, 155, 240, 0.52);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font);
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 220px, var(--bg) 420px, var(--bg) 100%) no-repeat fixed;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, select, textarea { font-family: inherit; color: inherit; }
+  button { cursor: pointer; border: none; background: none; padding: 0; }
+  a { color: inherit; text-decoration: none; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+  /* App Shell */
+  .app {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 14px 16px 116px;
+    transition: max-width 0.25s ease;
+  }
+  .app.narrow { max-width: 600px; }
+
+  /* Top Bar */
+  .topbar {
+    position: sticky;
+    top: 10px;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 8px 24px -12px rgba(15, 38, 70, 0.14);
+    margin-bottom: 18px;
+  }
+  .brand-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease, background 0.15s ease;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { background: #f8fafc; transform: translateY(-1px); }
+  .icon-btn:active { transform: scale(0.95); }
+  .brand-title {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    min-width: 0;
+  }
+  .brand-title h1 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .db-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    background: rgba(255, 255, 255, 0.85);
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .db-dot::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ok);
+  }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .count-pill {
+    height: 40px;
+    padding: 0 13px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  /* Desktop View Switcher inside Topbar */
+  .desktop-tabs {
+    display: none;
+    align-items: center;
+    background: rgba(15, 23, 42, 0.05);
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    gap: 2px;
+  }
+  .desktop-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .desktop-tab:hover { color: var(--ink); }
+  .desktop-tab.active {
+    background: var(--obsidian);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(17, 19, 24, 0.2);
+  }
+
+  @media (min-width: 780px) {
+    .app:not(.narrow) .desktop-tabs { display: flex; }
+    .app { padding: 18px 24px 104px; }
+  }
+
+  /* Search Drawer Bar */
+  .search-wrap {
+    display: none;
+    margin-bottom: 14px;
+    animation: fadeSlide 0.18s ease;
+  }
+  .search-wrap.open { display: block; }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-pill);
+    padding: 10px 16px;
+    box-shadow: var(--shadow-card);
+  }
+  .search-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    background: transparent;
+    min-width: 0;
+  }
+
+  /* Stories / Quick Filters Strip */
+  .stories {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 2px 2px 14px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .stories::-webkit-scrollbar { display: none; }
+  .story {
+    flex: 0 0 auto;
+    width: 82px;
+    border-radius: 22px;
+    padding: 10px 8px 9px;
+    background: var(--surface);
+    border: 1.5px solid transparent;
+    box-shadow: 0 6px 18px -10px rgba(15, 38, 70, 0.14);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .story:hover { transform: translateY(-2px); }
+  .story.active {
+    border-color: var(--accent);
+    box-shadow: 0 10px 24px -10px rgba(29, 155, 240, 0.38);
+  }
+  .story-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    position: relative;
+  }
+  .story-badge {
+    position: absolute;
+    top: -5px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--obsidian);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+  }
+  .story-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+    max-width: 70px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .story.active .story-label { color: var(--ink); font-weight: 700; }
+
+  .grad-sky { background: linear-gradient(135deg, #38bdf8, #0284c7); }
+  .grad-dark { background: linear-gradient(135deg, #334155, #0f172a); }
+  .grad-emerald { background: linear-gradient(135deg, #34d399, #059669); }
+  .grad-amber { background: linear-gradient(135deg, #fbbf24, #d97706); }
+  .grad-violet { background: linear-gradient(135deg, #a78bfa, #6d28d9); }
+  .grad-rose { background: linear-gradient(135deg, #fb7185, #e11d48); }
+  .grad-cyan { background: linear-gradient(135deg, #22d3ee, #0891b2); }
+
+  /* Feed Cards (Insta-like, Orbix minimal style) */
+  .feed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius-xl);
+    padding: 16px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-card);
+    animation: fadeSlide 0.22s ease;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .card:hover { box-shadow: 0 14px 36px -14px rgba(15, 38, 70, 0.16); }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 13px;
+  }
+  .card-author { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: #fff;
+    flex-shrink: 0;
+    letter-spacing: -0.02em;
+  }
+  .author-meta { min-width: 0; }
+  .author-name {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .author-sub {
+    font-size: 12px;
+    color: var(--ink-3);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tag-pill {
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    background: var(--surface-soft);
+    color: var(--ink-2);
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.15s ease;
+  }
+  .tag-pill:hover { transform: scale(1.03); }
+  .status-Saved { background: #f1f5f9; color: #334155; }
+  .status-Applied { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+  .status-OA { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+  .status-Interview { background: #ede9fe; color: #6d28d9; border-color: #ddd6fe; }
+  .status-Offer { background: #d1fae5; color: #047857; border-color: #a7f3d0; }
+  .status-Closed { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+
+  /* Layered visual media hero inside feed card */
+  .card-visual-wrap {
+    position: relative;
+    padding: 8px 6px 6px;
+    margin-bottom: 13px;
+  }
+  .card-visual-back {
+    position: absolute;
+    inset: 4px 12px 10px 0;
+    border-radius: 22px;
+    background: var(--surface-soft);
+    transform: rotate(-2.2deg);
+    border: 1px solid var(--line);
+  }
+  .card-visual {
+    position: relative;
+    border-radius: 22px;
+    padding: 20px 20px 18px;
+    color: #fff;
+    overflow: hidden;
+    min-height: 148px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.35);
+  }
+  .card-visual::after {
+    content: "";
+    position: absolute;
+    right: -28px;
+    top: -34px;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    pointer-events: none;
+  }
+  .visual-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .visual-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.22);
+    backdrop-filter: blur(8px);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .visual-role {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin: 14px 0 6px;
+    position: relative;
+    z-index: 1;
+  }
+  .visual-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    opacity: 0.94;
+    position: relative;
+    z-index: 1;
+  }
+  .visual-meta-row span { display: inline-flex; align-items: center; gap: 4px; }
+
+  .card-notes {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    margin: 0 2px 11px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card-notes.expanded { -webkit-line-clamp: unset; }
+
+  .extra-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 13px;
+  }
+  .meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .meta-chip a { color: var(--accent-dark); display: inline-flex; align-items: center; gap: 3px; }
+  .meta-chip a:hover { text-decoration: underline; }
+  .meta-chip strong { color: var(--ink); font-weight: 700; }
+
+  /* Card bottom action pills (matches reference image) */
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .action-pill {
+    height: 36px;
+    padding: 0 13px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+  }
+  .action-pill:hover { background: #e2e8f0; }
+  .action-pill.primary {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 6px 14px -6px rgba(29, 155, 240, 0.55);
+  }
+  .action-pill.primary:hover { background: var(--accent-dark); }
+  .action-pill.starred { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+  .action-pill.spacer { margin-left: auto; background: transparent; padding: 0 8px; color: var(--ink-3); }
+  .action-pill.spacer:hover { color: var(--ink); background: var(--surface-soft); }
+
+  /* Sheet View (Excel-like) */
+  .sheet-shell {
+    background: var(--surface);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    animation: fadeSlide 0.2s ease;
+  }
+  .sheet-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--line);
+    background: #fcfdff;
+  }
+  .sheet-toolbar-left, .sheet-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mini-btn {
+    height: 34px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .mini-btn:hover { background: #e2e8f0; }
+  .mini-btn.dark { background: var(--obsidian); color: #fff; border-color: var(--obsidian); }
+  .mini-btn.dark:hover { background: var(--obsidian-soft); }
+  .mini-btn.blue { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .mini-btn.blue:hover { background: var(--accent-dark); }
+  .mini-btn.danger { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+
+  .table-scroll {
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+  table.sheet {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+    min-width: 720px;
+  }
+  table.sheet thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: #f8fafc;
+    color: var(--ink-2);
+    font-weight: 700;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 11px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--line-strong);
+    border-right: 1px solid var(--line);
+    white-space: nowrap;
+    user-select: none;
+  }
+  table.sheet thead th.sortable { cursor: pointer; }
+  table.sheet thead th.sortable:hover { background: #eef2f7; color: var(--ink); }
+  table.sheet th.sticky-col, table.sheet td.sticky-col {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: #fff;
+    box-shadow: 4px 0 10px -6px rgba(15, 23, 42, 0.12);
+  }
+  table.sheet thead th.sticky-col { z-index: 4; background: #f8fafc; }
+  table.sheet tbody td {
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    vertical-align: middle;
+    max-width: 240px;
+  }
+  table.sheet tbody tr:hover td { background: #f8fbff; }
+  table.sheet tbody tr:hover td.sticky-col { background: #f8fbff; }
+  table.sheet tbody tr.selected td { background: #eff8ff; }
+  .cell-inner {
+    padding: 9px 11px;
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+  }
+  .cell-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: text;
+    width: 100%;
+    min-height: 18px;
+  }
+  .cell-input, .cell-select {
+    width: 100%;
+    height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 8px;
+    padding: 0 8px;
+    font-size: 13px;
+    background: #fff;
+    outline: none;
+    margin: 2px;
+  }
+  .cell-link-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .cell-link-btn:hover { background: var(--accent); color: #fff; }
+  .chk {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .add-row-bar {
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--ink-3);
+    background: #fcfdff;
+  }
+
+  /* Panels: Feature Adder & AI Prompt */
+  .panel {
+    background: var(--surface);
+    border-radius: var(--radius-xl);
+    padding: 20px;
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-card);
+    animation: fadeSlide 0.2s ease;
+  }
+  .panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .panel-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 3px; }
+  .panel-sub { font-size: 13px; color: var(--ink-2); margin: 0; }
+
+  .preset-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 16px;
+  }
+  .field-list { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+  .field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 18px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  .field-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .field-type-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 4px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    white-space: nowrap;
+  }
+  .field-name { font-size: 14px; font-weight: 700; }
+  .field-key { font-size: 11.5px; font-family: var(--mono); color: var(--ink-3); }
+  .field-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .toggle-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-strong);
+    color: var(--ink-3);
+    background: #fff;
+  }
+  .toggle-pill.on { background: var(--obsidian); color: #fff; border-color: var(--obsidian); }
+
+  .add-field-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 14px;
+    border-radius: 20px;
+    background: #f2f8fe;
+    border: 1px dashed rgba(29, 155, 240, 0.35);
+  }
+  .inp, .sel, .txt {
+    width: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: 13px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .inp:focus, .sel:focus, .txt:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(29, 155, 240, 0.16);
+  }
+  .txt { min-height: 92px; resize: vertical; line-height: 1.48; }
+  .mono-area { font-family: var(--mono); font-size: 12px; min-height: 190px; background: #0f172a; color: #e2e8f0; border-color: #1e293b; }
+  .mono-area:focus { border-color: #38bdf8; }
+
+  label.lbl {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    margin: 0 0 5px 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  /* Floating Bottom Pill Dock (Signature from attached screenshot) */
+  .dock-wrap {
+    position: fixed;
+    left: 50%;
+    bottom: 18px;
+    transform: translateX(-50%);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: var(--shadow-dock);
+  }
+  .dock-btn {
+    height: 44px;
+    padding: 0 13px;
+    border-radius: var(--radius-pill);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .dock-btn:hover { color: var(--ink); background: var(--surface-soft); }
+  .dock-btn.active {
+    background: var(--obsidian);
+    color: #fff;
+    padding: 0 16px;
+  }
+  .dock-btn .dock-label { display: none; }
+  .dock-btn.active .dock-label { display: inline; }
+  .dock-fab {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-fab);
+    transition: transform 0.16s ease, background 0.16s ease;
+    margin: 0 2px;
+    flex-shrink: 0;
+  }
+  .dock-fab:hover { background: var(--accent-dark); transform: scale(1.06) rotate(90deg); }
+  .dock-fab:active { transform: scale(0.94); }
+
+  @media (min-width: 780px) {
+    .dock-wrap .dock-btn .dock-label { display: inline; }
+  }
+
+  /* Modal / Sheet Drawer */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(15, 23, 42, 0.36);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  @media (min-width: 640px) {
+    .modal-backdrop { align-items: center; }
+  }
+  .modal {
+    width: 100%;
+    max-width: 560px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: 28px;
+    padding: 20px;
+    box-shadow: 0 28px 60px -18px rgba(15, 23, 42, 0.35);
+    animation: popUp 0.2s cubic-bezier(.22,.9,.32,1);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .modal-head h2 { font-size: 18px; font-weight: 800; margin: 0; letter-spacing: -0.02em; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 520px) {
+    .form-grid.two { grid-template-columns: 1fr 1fr; }
+    .form-span { grid-column: 1 / -1; }
+  }
+  .modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+
+  /* Import Dropzone */
+  .dropzone {
+    border: 2px dashed rgba(29, 155, 240, 0.35);
+    border-radius: 18px;
+    padding: 16px;
+    text-align: center;
+    background: #f2f8fe;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .dropzone.drag { border-color: var(--accent); background: #e0f2fe; }
+
+  .seg-tabs {
+    display: inline-flex;
+    background: var(--surface-soft);
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    gap: 2px;
+    margin-bottom: 12px;
+  }
+  .seg-tab {
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  .seg-tab.active { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
+
+  /* Toast */
+  .toast-stack {
+    position: fixed;
+    top: 74px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    padding: 10px 16px;
+    border-radius: var(--radius-pill);
+    background: var(--obsidian);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.25);
+    animation: fadeSlide 0.2s ease;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+  }
+  .toast-undo {
+    color: #38bdf8;
+    font-weight: 800;
+    font-size: 12.5px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14);
+  }
+  .batch-row {
+    display: grid;
+    grid-template-columns: 1.1fr 1.2fr 0.9fr auto;
+    gap: 7px;
+    align-items: center;
+    padding: 8px;
+    border-radius: 15px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+  }
+  .batch-row .inp { padding: 8px 10px; font-size: 12.5px; border-radius: 10px; }
+  .batch-row-2 {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 7px;
+  }
+  @media (max-width: 520px) {
+    .batch-row { grid-template-columns: 1fr 1fr auto; }
+    .batch-row .batch-stipend { grid-column: 1 / 2; }
+  }
+  .stat-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+  .stat-strip::-webkit-scrollbar { display: none; }
+  .stat-chip {
+    flex: 0 0 auto;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: rgba(255,255,255,0.78);
+    border: 1px solid var(--line);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-2);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .stat-chip strong { color: var(--ink); font-weight: 800; }
+
+  .empty-state {
+    text-align: center;
+    padding: 46px 20px;
+    background: var(--surface);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-card);
+  }
+  .empty-state h3 { margin: 12px 0 6px; font-size: 17px; }
+  .empty-state p { margin: 0 0 16px; font-size: 13.5px; color: var(--ink-2); }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes popUp {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+</style>
+</head>
+<body>
+<div class="toast-stack" id="toastStack"></div>
+
+<div class="app narrow" id="appRoot">
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <div class="brand-group">
+      <button class="icon-btn" id="btnImportTop" title="Import / Export JSON & CSV" aria-label="Import and export data">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <div class="brand-title">
+        <h1>InternVault</h1>
+      </div>
+    </div>
+
+    <nav class="desktop-tabs" aria-label="Primary views">
+      <button class="desktop-tab active" data-view="feed">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="3"/></svg>
+        Feed
+      </button>
+      <button class="desktop-tab" data-view="sheet">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
+        Sheet
+      </button>
+      <button class="desktop-tab" data-view="fields">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        Fields
+      </button>
+      <button class="desktop-tab" data-view="prompt">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-5 3.6 1.9-5.8L4 8.8h6.1z"/></svg>
+        AI Prompt
+      </button>
+    </nav>
+
+    <div class="topbar-right">
+      <button class="count-pill" id="btnDuePill" title="Toggle upcoming deadlines filter">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span id="dueCount">0</span>
+      </button>
+      <button class="icon-btn" id="btnSearchToggle" title="Search" aria-label="Search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Expandable Search -->
+  <div class="search-wrap" id="searchWrap">
+    <div class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Search company, role, tags, notes, or custom fields..." />
+      <button class="mini-btn" id="btnClearSearch" style="height:28px;padding:0 10px;">Clear</button>
+    </div>
+  </div>
+
+  <!-- Main Dynamic View Container -->
+  <main id="mainContent"></main>
+</div>
+
+<!-- Floating Bottom Navigation Pill Dock -->
+<div class="dock-wrap" role="navigation" aria-label="Bottom navigation">
+  <button class="dock-btn active" data-view="feed" title="Insta-like Feed">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    <span class="dock-label">Feed</span>
+  </button>
+  <button class="dock-btn" data-view="sheet" title="Excel Sheet">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="9" x2="9" y2="21"/></svg>
+    <span class="dock-label">Sheet</span>
+  </button>
+  <button class="dock-fab" id="btnQuickAdd" title="Add new item" aria-label="Add new item">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+  <button class="dock-btn" data-view="fields" title="Feature Adder / Custom Fields">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+    <span class="dock-label">Fields</span>
+  </button>
+  <button class="dock-btn" data-view="prompt" title="AI Prompt for JSON">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6l-5 3.6 1.9-5.8L4 8.8h6.1z"/></svg>
+    <span class="dock-label">AI JSON</span>
+  </button>
+</div>
+
+<!-- Add/Edit Item Modal -->
+<div class="modal-backdrop" id="itemModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="itemModalTitle">Add Entry</h2>
+      <button class="icon-btn" data-close="itemModal" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form id="itemForm"></form>
+  </div>
+</div>
+
+<!-- Import / Export Modal -->
+<div class="modal-backdrop" id="ioModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Import &amp; Export</h2>
+      <button class="icon-btn" data-close="ioModal" aria-label="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="seg-tabs" id="ioTabs">
+      <button class="seg-tab active" data-iotab="import">Import JSON / CSV</button>
+      <button class="seg-tab" data-iotab="export">Export &amp; Reset</button>
+    </div>
+    <div id="ioBody"></div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal" style="max-width:400px;text-align:center;">
+    <h2 id="confirmTitle" style="margin:4px 0 8px;">Confirm</h2>
+    <p id="confirmDesc" style="font-size:13.5px;color:var(--ink-2);margin:0 0 18px;"></p>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <button class="mini-btn" data-close="confirmModal" style="height:40px;padding:0 18px;">Cancel</button>
+      <button class="mini-btn danger" id="confirmOkBtn" style="height:40px;padding:0 20px;">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------- Utilities ---------- */
+  const uid = () => 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const slug = (s) => String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || ('field_' + Math.random().toString(36).slice(2, 5));
+  const safeUrl = (u) => {
+    const raw = String(u || '').trim();
+    if (!raw) return '';
+    if (/^https?:\/\//i.test(raw)) return raw;
+    if (/^[a-z0-9.-]+\.[a-z]{2,}(\/.*)?$/i.test(raw)) return 'https://' + raw;
+    return '';
+  };
+  const initials = (s) => {
+    const parts = String(s || '?').trim().split(/\s+/);
+    return (parts[0]?.[0] || '?').toUpperCase() + (parts[1]?.[0] || parts[0]?.[1] || '').toUpperCase();
+  };
+  const GRADIENTS = ['grad-sky', 'grad-dark', 'grad-emerald', 'grad-violet', 'grad-amber', 'grad-cyan', 'grad-rose'];
+  const pickGrad = (key) => {
+    let h = 0;
+    const s = String(key || '');
+    for (let i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    return GRADIENTS[Math.abs(h) % GRADIENTS.length];
+  };
+  const toast = (msg, undoFn = null) => {
+    const stack = document.getElementById('toastStack');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    const span = document.createElement('span');
+    span.textContent = msg;
+    el.appendChild(span);
+    if (undoFn) {
+      const btn = document.createElement('button');
+      btn.className = 'toast-undo';
+      btn.textContent = 'Undo';
+      btn.addEventListener('click', () => { undoFn(); el.remove(); });
+      el.appendChild(btn);
+    }
+    stack.appendChild(el);
+    const ttl = undoFn ? 4200 : 2100;
+    setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-6px)'; el.style.transition = 'all .2s'; }, ttl);
+    setTimeout(() => el.remove(), ttl + 260);
+  };
+  const copyText = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('Copied to clipboard');
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); toast('Copied to clipboard'); } catch { toast('Copy blocked — select text manually'); }
+      ta.remove();
+    }
+  };
+  const daysUntil = (dateStr) => {
+    if (!dateStr) return null;
+    const d = new Date(dateStr + 'T23:59:59');
+    if (isNaN(d)) return null;
+    const now = new Date();
+    return Math.ceil((d - now) / 86400000);
+  };
+  const fmtDate = (dateStr) => {
+    if (!dateStr) return '';
+    const d = new Date(dateStr + 'T00:00:00');
+    if (isNaN(d)) return dateStr;
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  };
+
+  /* ---------- Default Schema Presets (Feature Adder) ---------- */
+  const PRESETS = {
+    internships: [
+      { key: 'company', label: 'Company', type: 'text', showFeed: true, showSheet: true, required: true, locked: true },
+      { key: 'role', label: 'Role', type: 'text', showFeed: true, showSheet: true, required: true, locked: true },
+      { key: 'status', label: 'Status', type: 'select', options: ['Saved', 'Applied', 'OA', 'Interview', 'Offer', 'Closed'], showFeed: true, showSheet: true, locked: true },
+      { key: 'link', label: 'Apply Link', type: 'url', showFeed: true, showSheet: true },
+      { key: 'stipend', label: 'Stipend', type: 'text', showFeed: true, showSheet: true },
+      { key: 'location', label: 'Location', type: 'text', showFeed: true, showSheet: true },
+      { key: 'deadline', label: 'Deadline', type: 'date', showFeed: true, showSheet: true },
+      { key: 'track', label: 'Track', type: 'select', options: ['SWE', 'ML / AI', 'Data', 'Product', 'Quant', 'Other'], showFeed: true, showSheet: true },
+      { key: 'referral', label: 'Referral', type: 'boolean', showFeed: false, showSheet: true },
+      { key: 'tags', label: 'Tags', type: 'tags', showFeed: true, showSheet: true },
+      { key: 'notes', label: 'Notes', type: 'textarea', showFeed: true, showSheet: true }
+    ],
+    hackathons: [
+      { key: 'company', label: 'Event / Host', type: 'text', showFeed: true, showSheet: true, required: true, locked: true },
+      { key: 'role', label: 'Theme / Track', type: 'text', showFeed: true, showSheet: true, required: true, locked: true },
+      { key: 'status', label: 'Status', type: 'select', options: ['Saved', 'Applied', 'Submitted', 'Finalist', 'Won', 'Closed'], showFeed: true, showSheet: true, locked: true },
+      { key: 'link', label: 'Event Link', type: 'url', showFeed: true, showSheet: true },
+      { key: 'stipend', label: 'Prize Pool', type: 'text', showFeed: true, showSheet: true },
+      { key: 'location', label: 'Mode / City', type: 'text', showFeed: true, showSheet: true },
+      { key: 'deadline', label: 'Deadline', type: 'date', showFeed: true, showSheet: true },
+      { key: 'team', label: 'Team Size', type: 'text', showFeed: true, showSheet: true },
+      { key: 'tags', label: 'Tags', type: 'tags', showFeed: true, showSheet: true },
+      { key: 'notes', label: 'Notes', type: 'textarea', showFeed: true, showSheet: true }
+    ],
+    bookmarks: [
+      { key: 'company', label: 'Source', type: 'text', showFeed: true, showSheet: true, required: true, locked: true },
+      { key: 'role', label: 'Title', type: 'text', showFeed: true, showSheet: true, required: true, locked: true },
+      { key: 'status', label: 'Status', type: 'select', options: ['Saved', 'Reading', 'Done', 'Archived'], showFeed: true, showSheet: true, locked: true },
+      { key: 'link', label: 'URL', type: 'url', showFeed: true, showSheet: true },
+      { key: 'category', label: 'Category', type: 'select', options: ['Article', 'Repo', 'Video', 'Tool', 'Paper'], showFeed: true, showSheet: true },
+      { key: 'tags', label: 'Tags', type: 'tags', showFeed: true, showSheet: true },
+      { key: 'notes', label: 'Takeaways', type: 'textarea', showFeed: true, showSheet: true }
+    ]
+  };
+
+  const SAMPLE_ITEMS = [
+    {
+      id: 'smp_1', starred: true, createdAt: '2026-12-20T09:00:00Z',
+      company: 'Stripe', role: 'Software Engineering Intern', status: 'Interview',
+      link: 'https://stripe.com/jobs/university', stipend: '₹1.2L / mo', location: 'Bengaluru · Hybrid',
+      deadline: '2026-12-28', track: 'SWE', referral: true, tags: ['fintech', 'summer-27', 'backend'],
+      notes: 'Focus on API design, idempotency, and clean debugging round. Review past payment flow prompt.'
+    },
+    {
+      id: 'smp_2', starred: true, createdAt: '2026-12-19T14:20:00Z',
+      company: 'Linear', role: 'Frontend Product Intern', status: 'Saved',
+      link: 'https://linear.app/careers', stipend: '$6,500 / mo', location: 'Remote',
+      deadline: '2026-12-25', track: 'Product', referral: false, tags: ['remote', 'ui-craft', 'react'],
+      notes: 'Portfolio link matters most here. Highlight micro-interactions and offline-first sync.'
+    },
+    {
+      id: 'smp_3', starred: false, createdAt: '2026-12-18T11:10:00Z',
+      company: 'Atlassian', role: 'ML & Data Science Intern', status: 'OA',
+      link: 'https://www.atlassian.com/company/careers/students', stipend: '₹1.3L / mo', location: 'Bengaluru',
+      deadline: '2026-12-24', track: 'ML / AI', referral: false, tags: ['python', 'nlp', 'oa-pending'],
+      notes: 'Online assessment window closes soon. Practice SQL window functions + graph DP.'
+    },
+    {
+      id: 'smp_4', starred: false, createdAt: '2026-12-17T08:45:00Z',
+      company: 'Vercel', role: 'Developer Experience Intern', status: 'Applied',
+      link: 'https://vercel.com/careers', stipend: '$7,000 / mo', location: 'Remote',
+      deadline: '2027-01-12', track: 'SWE', referral: false, tags: ['nextjs', 'remote', 'dx'],
+      notes: 'Submitted GitHub profile and open-source PR summary. Follow up in 10 days.'
+    },
+    {
+      id: 'smp_5', starred: false, createdAt: '2026-12-15T16:30:00Z',
+      company: 'Figma', role: 'Design Engineering Intern', status: 'Saved',
+      link: 'https://www.figma.com/careers/', stipend: '$7,200 / mo', location: 'San Francisco · Visa',
+      deadline: '2027-01-18', track: 'Product', referral: true, tags: ['canvas', 'webgl', 'design-sys'],
+      notes: 'Ask mentor for warm intro before Jan 5. Prepare 2-min demo clip of interactive canvas build.'
+    },
+    {
+      id: 'smp_6', starred: true, createdAt: '2026-12-14T10:00:00Z',
+      company: 'Notion', role: 'Applied AI Intern', status: 'Offer',
+      link: 'https://www.notion.so/careers', stipend: '$7,800 / mo', location: 'Remote / Hybrid',
+      deadline: '2027-01-05', track: 'ML / AI', referral: true, tags: ['llm', 'rag', 'offer'],
+      notes: 'Decision deadline early Jan. Compare team scope, mentorship ratio, and return-offer path.'
+    }
+  ];
+
+  /* ---------- Storage Engine: IndexedDB + fallback ---------- */
+  const DB_NAME = 'InternVaultDB';
+  const DB_VER = 1;
+  let db = null;
+  let storageMode = 'IndexedDB';
+
+  const openDB = () => new Promise((resolve) => {
+    try {
+      if (!('indexedDB' in window)) { storageMode = 'Local'; return resolve(null); }
+      const req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = (e) => {
+        const d = e.target.result;
+        if (!d.objectStoreNames.contains('items')) d.createObjectStore('items', { keyPath: 'id' });
+        if (!d.objectStoreNames.contains('meta')) d.createObjectStore('meta', { keyPath: 'key' });
+      };
+      req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+      req.onerror = () => { storageMode = 'Local'; resolve(null); };
+    } catch {
+      storageMode = 'Local';
+      resolve(null);
+    }
+  });
+
+  const lsGet = (k) => { try { return JSON.parse(localStorage.getItem('iv_' + k)); } catch { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem('iv_' + k, JSON.stringify(v)); } catch {} };
+
+  const idbGetAll = (store) => new Promise((resolve) => {
+    if (!db) return resolve(lsGet(store) || []);
+    try {
+      const tx = db.transaction(store, 'readonly');
+      const req = tx.objectStore(store).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => resolve(lsGet(store) || []);
+    } catch { resolve(lsGet(store) || []); }
+  });
+
+  const idbPutAll = (store, records) => new Promise((resolve) => {
+    lsSet(store, records);
+    if (!db) return resolve();
+    try {
+      const tx = db.transaction(store, 'readwrite');
+      const os = tx.objectStore(store);
+      os.clear();
+      records.forEach(r => os.put(r));
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch { resolve(); }
+  });
+
+  const idbGetMeta = (key) => new Promise((resolve) => {
+    if (!db) return resolve(lsGet('meta_' + key));
+    try {
+      const tx = db.transaction('meta', 'readonly');
+      const req = tx.objectStore('meta').get(key);
+      req.onsuccess = () => resolve(req.result ? req.result.value : null);
+      req.onerror = () => resolve(lsGet('meta_' + key));
+    } catch { resolve(lsGet('meta_' + key)); }
+  });
+
+  const idbSetMeta = (key, value) => new Promise((resolve) => {
+    lsSet('meta_' + key, value);
+    if (!db) return resolve();
+    try {
+      const tx = db.transaction('meta', 'readwrite');
+      tx.objectStore('meta').put({ key, value });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => resolve();
+    } catch { resolve(); }
+  });
+
+  /* ---------- App State ---------- */
+  const state = {
+    view: 'feed',
+    items: [],
+    fields: [],
+    filterStatus: 'All',
+    onlyDue: false,
+    query: '',
+    sortKey: 'createdAt',
+    sortDir: -1,
+    selectedIds: new Set(),
+    expandedNotes: new Set(),
+    editingCell: null, // { id, key }
+    rawMessageDraft: '',
+    ioTab: 'import',
+    confirmAction: null,
+    activePreset: 'internships'
+  };
+
+  const persistItems = () => idbPutAll('items', state.items);
+  const persistFields = () => idbSetMeta('fields', state.fields);
+
+  /* ---------- Filtering & Sorting ---------- */
+  const getStatusOptions = () => {
+    const sf = state.fields.find(f => f.key === 'status');
+    return sf?.options?.length ? sf.options : ['Saved', 'Applied', 'Interview', 'Offer', 'Closed'];
+  };
+
+  const getFilteredItems = () => {
+    const q = state.query.trim().toLowerCase();
+    let list = state.items.filter(item => {
+      if (state.filterStatus === 'Starred' && !item.starred) return false;
+      if (state.filterStatus === 'DueSoon') {
+        const d = daysUntil(item.deadline);
+        if (d === null || d < 0 || d > 10) return false;
+      } else if (state.filterStatus !== 'All' && state.filterStatus !== 'Starred') {
+        if (item.status !== state.filterStatus) return false;
+      }
+      if (state.onlyDue) {
+        const d = daysUntil(item.deadline);
+        if (d === null || d < 0 || d > 10) return false;
+      }
+      if (q) {
+        const hay = Object.values(item).map(v => Array.isArray(v) ? v.join(' ') : String(v ?? '')).join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const k = state.sortKey;
+    const dir = state.sortDir;
+    list.sort((a, b) => {
+      const av = a[k] ?? '';
+      const bv = b[k] ?? '';
+      if (typeof av === 'boolean' || typeof bv === 'boolean') return (Number(bv) - Number(av)) * dir;
+      if (typeof av === 'number' && typeof bv === 'number') return (av - bv) * dir;
+      return String(av).localeCompare(String(bv), undefined, { numeric: true, sensitivity: 'base' }) * dir;
+    });
+    return list;
+  };
+
+  const updateDueCount = () => {
+    const due = state.items.filter(i => {
+      const d = daysUntil(i.deadline);
+      return d !== null && d >= 0 && d <= 10;
+    }).length;
+    document.getElementById('dueCount').textContent = String(due);
+    const pill = document.getElementById('btnDuePill');
+    pill.style.background = state.onlyDue ? 'var(--obsidian)' : 'var(--surface)';
+    pill.style.color = state.onlyDue ? '#fff' : 'var(--ink)';
+  };
+
+  /* ---------- Render Orchestrator ---------- */
+  const render = () => {
+    const root = document.getElementById('appRoot');
+    root.classList.toggle('narrow', state.view === 'feed');
+
+    updateDueCount();
+
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.view === state.view);
+    });
+
+    const main = document.getElementById('mainContent');
+    if (state.view === 'feed') renderFeed(main);
+    else if (state.view === 'sheet') renderSheet(main);
+    else if (state.view === 'fields') renderFields(main);
+    else if (state.view === 'prompt') renderPrompt(main);
+  };
+
+  /* ---------- View 1: Insta-like Feed ---------- */
+  const renderFeed = (container) => {
+    const statuses = getStatusOptions();
+    const counts = {
+      All: state.items.length,
+      Starred: state.items.filter(i => i.starred).length,
+      DueSoon: state.items.filter(i => { const d = daysUntil(i.deadline); return d !== null && d >= 0 && d <= 10; }).length
+    };
+    statuses.forEach(s => { counts[s] = state.items.filter(i => i.status === s).length; });
+
+    const storyDefs = [
+      { id: 'All', label: 'All', short: '✦', grad: 'grad-dark' },
+      { id: 'DueSoon', label: 'Due Soon', short: '⏰', grad: 'grad-amber' },
+      { id: 'Starred', label: 'Starred', short: '★', grad: 'grad-rose' },
+      ...statuses.map((s, idx) => ({ id: s, label: s, short: s.slice(0, 2).toUpperCase(), grad: GRADIENTS[(idx + 1) % GRADIENTS.length] }))
+    ];
+
+    const storiesHtml = `<div class="stories">${storyDefs.map(st => `
+      <button class="story ${state.filterStatus === st.id ? 'active' : ''}" data-story="${esc(st.id)}">
+        <div class="story-avatar ${st.grad}">
+          ${esc(st.short)}
+          <span class="story-badge">${counts[st.id] ?? 0}</span>
+        </div>
+        <span class="story-label">${esc(st.label)}</span>
+      </button>
+    `).join('')}</div>`;
+
+    const items = getFilteredItems();
+    const feedFields = state.fields.filter(f => f.showFeed && !['company','role','status','link','stipend','location','deadline','notes','tags'].includes(f.key));
+
+    if (!items.length) {
+      container.innerHTML = storiesHtml + `
+        <div class="empty-state">
+          <div style="font-size:34px;">🗂️</div>
+          <h3>No matching saves yet</h3>
+          <p>Tap + to add one or many at once, or import JSON / CSV.</p>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button class="mini-btn blue" id="emptyAddBtn">+ Add Entry</button>
+            <button class="mini-btn" id="emptyImportBtn">Import JSON / CSV</button>
+          </div>
+        </div>`;
+      bindStoryEvents(container);
+      container.querySelector('#emptyAddBtn')?.addEventListener('click', () => openItemModal(null));
+      container.querySelector('#emptyImportBtn')?.addEventListener('click', () => openIoModal('import'));
+      return;
+    }
+
+    const cardsHtml = items.map(item => {
+      const grad = pickGrad(item.company || item.role);
+      const url = safeUrl(item.link);
+      const dLeft = daysUntil(item.deadline);
+      const deadlineLabel = item.deadline
+        ? (dLeft === null ? fmtDate(item.deadline) : dLeft < 0 ? `Closed (${fmtDate(item.deadline)})` : dLeft === 0 ? 'Due today' : `Due in ${dLeft}d · ${fmtDate(item.deadline)}`)
+        : '';
+      const isExpanded = state.expandedNotes.has(item.id);
+      const tags = Array.isArray(item.tags) ? item.tags : String(item.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+
+      const customChips = feedFields.map(f => {
+        const val = item[f.key];
+        if (val === undefined || val === null || val === '' || val === false) return '';
+        if (f.type === 'url') {
+          const u = safeUrl(val);
+          return u ? `<span class="meta-chip"><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(f.label)} ↗</a></span>` : '';
+        }
+        if (f.type === 'boolean') return `<span class="meta-chip">✓ ${esc(f.label)}</span>`;
+        if (Array.isArray(val)) return val.map(x => `<span class="meta-chip">${esc(x)}</span>`).join('');
+        return `<span class="meta-chip">${esc(f.label)}: <strong>${esc(val)}</strong></span>`;
+      }).join('');
+
+      const tagChips = tags.slice(0, 4).map(t => `<span class="meta-chip">#${esc(t.replace(/^#/, ''))}</span>`).join('');
+      const hasNotes = Boolean(String(item.notes || '').trim());
+
+      return `
+        <article class="card" data-card-id="${esc(item.id)}">
+          <div class="card-head">
+            <div class="card-author">
+              <div class="avatar ${grad}">${esc(initials(item.company))}</div>
+              <div class="author-meta">
+                <div class="author-name">
+                  <span>${esc(item.company || 'Untitled')}</span>
+                  ${item.starred ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="#1d9bf0"><path d="M12 2l2.6 2.1 3.3-.2 1.2 3.1 2.9 1.6-.9 3.2.9 3.2-2.9 1.6-1.2 3.1-3.3-.2L12 22l-2.6-2.1-3.3.2-1.2-3.1L2 15.4l.9-3.2L2 9l2.9-1.6 1.2-3.1 3.3.2L12 2z"/><path d="M9 12.2l2 2 4-4.2" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ''}
+                </div>
+                <div class="author-sub">
+                  <span>${esc(item.location || 'Unspecified')}</span>
+                  ${deadlineLabel ? `<span>•</span><span style="color:${dLeft !== null && dLeft >= 0 && dLeft <= 5 ? '#d97706' : 'inherit'};font-weight:${dLeft !== null && dLeft >= 0 && dLeft <= 5 ? '700' : '500'};">${esc(deadlineLabel)}</span>` : ''}
+                </div>
+              </div>
+            </div>
+            <button class="tag-pill status-${esc(String(item.status || 'Saved').replace(/\s+/g,''))}" data-cycle-status="${esc(item.id)}" title="Tap to cycle status">
+              ${esc(item.status || 'Saved')}
+            </button>
+          </div>
+
+          <div class="card-visual-wrap">
+            <div class="card-visual-back"></div>
+            <div class="card-visual ${grad}">
+              <div class="visual-top">
+                <span class="visual-chip">${esc(item.track || item.category || 'Opportunity')}</span>
+                ${item.stipend ? `<span class="visual-chip">${esc(item.stipend)}</span>` : ''}
+              </div>
+              <div class="visual-role">${esc(item.role || 'Untitled Role')}</div>
+              <div class="visual-meta-row">
+                ${item.location ? `<span>📍 ${esc(item.location)}</span>` : ''}
+                ${url ? `<span>🔗 ${esc(getHost(url))}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          ${hasNotes ? `<p class="card-notes ${isExpanded ? 'expanded' : ''}" data-toggle-note="${esc(item.id)}" style="cursor:pointer;">${esc(item.notes)}</p>` : ''}
+          ${(customChips || tagChips) ? `<div class="extra-chips">${customChips}${tagChips}</div>` : ''}
+
+          <div class="card-actions">
+            <button class="action-pill ${item.starred ? 'starred' : ''}" data-star="${esc(item.id)}" title="Star / Bookmark">
+              ${item.starred ? '★ Saved' : '☆ Star'}
+            </button>
+            ${url
+              ? `<a class="action-pill primary" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Apply ↗</a>`
+              : `<button class="action-pill" data-edit="${esc(item.id)}">+ Add Link</button>`}
+            <button class="action-pill" data-copy-item="${esc(item.id)}" title="Copy JSON">JSON</button>
+            <button class="action-pill spacer" data-edit="${esc(item.id)}" title="Edit entry" aria-label="Edit entry">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+            </button>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    container.innerHTML = storiesHtml + `<section class="feed-list">${cardsHtml}</section>`;
+    bindStoryEvents(container);
+
+    container.querySelectorAll('[data-star]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const it = state.items.find(x => x.id === btn.dataset.star);
+        if (!it) return;
+        it.starred = !it.starred;
+        persistItems();
+        render();
+      });
+    });
+
+    container.querySelectorAll('[data-cycle-status]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const it = state.items.find(x => x.id === btn.dataset.cycleStatus);
+        if (!it) return;
+        const opts = getStatusOptions();
+        const idx = opts.indexOf(it.status);
+        it.status = opts[(idx + 1) % opts.length];
+        persistItems();
+        toast(`Status → ${it.status}`);
+        render();
+      });
+    });
+
+    container.querySelectorAll('[data-toggle-note]').forEach(p => {
+      p.addEventListener('click', () => {
+        const id = p.dataset.toggleNote;
+        if (state.expandedNotes.has(id)) state.expandedNotes.delete(id);
+        else state.expandedNotes.add(id);
+        p.classList.toggle('expanded');
+      });
+    });
+
+    container.querySelectorAll('[data-copy-item]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const it = state.items.find(x => x.id === btn.dataset.copyItem);
+        if (it) copyText(JSON.stringify(it, null, 2));
+      });
+    });
+
+    container.querySelectorAll('[data-edit]').forEach(btn => {
+      btn.addEventListener('click', () => openItemModal(btn.dataset.edit));
+    });
+  };
+
+  const getHost = (url) => {
+    try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return 'Link'; }
+  };
+
+  const bindStoryEvents = (container) => {
+    container.querySelectorAll('[data-story]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filterStatus = btn.dataset.story;
+        render();
+      });
+    });
+  };
+
+  /* ---------- View 2: Excel-like Sheet View ---------- */
+  const renderSheet = (container) => {
+    const cols = state.fields.filter(f => f.showSheet);
+    const items = getFilteredItems();
+    const statuses = getStatusOptions();
+    const selCount = state.selectedIds.size;
+
+    const statusFilters = `<select class="sel" id="sheetStatusFilter" style="height:34px;padding:0 10px;width:auto;font-size:12.5px;border-radius:999px;">
+      <option value="All" ${state.filterStatus==='All'?'selected':''}>All Status (${state.items.length})</option>
+      <option value="Starred" ${state.filterStatus==='Starred'?'selected':''}>★ Starred</option>
+      <option value="DueSoon" ${state.filterStatus==='DueSoon'?'selected':''}>⏰ Due Soon</option>
+      ${statuses.map(s => `<option value="${esc(s)}" ${state.filterStatus===s?'selected':''}>${esc(s)}</option>`).join('')}
+    </select>`;
+
+    const bulkBar = selCount > 0 ? `
+      <span style="font-size:12px;font-weight:700;color:var(--accent-dark);">${selCount} selected</span>
+      <select class="sel" id="bulkStatusSel" style="height:34px;padding:0 10px;width:auto;font-size:12px;border-radius:999px;">
+        <option value="">Set status…</option>
+        ${statuses.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('')}
+      </select>
+      <button class="mini-btn danger" id="btnBulkDelete">Delete</button>
+    ` : '';
+
+    const thead = `<thead><tr>
+      <th style="width:40px;text-align:center;"><input type="checkbox" class="chk" id="chkAll" ${items.length && items.every(i => state.selectedIds.has(i.id)) ? 'checked' : ''} /></th>
+      ${cols.map((c, idx) => `
+        <th class="sortable ${idx === 0 ? 'sticky-col' : ''}" data-sort="${esc(c.key)}">
+          ${esc(c.label)} ${state.sortKey === c.key ? (state.sortDir === 1 ? '↑' : '↓') : ''}
+        </th>
+      `).join('')}
+      <th style="width:74px;">Actions</th>
+    </tr></thead>`;
+
+    const tbody = `<tbody>${items.map(item => `
+      <tr class="${state.selectedIds.has(item.id) ? 'selected' : ''}">
+        <td style="text-align:center;"><input type="checkbox" class="chk" data-row-chk="${esc(item.id)}" ${state.selectedIds.has(item.id) ? 'checked' : ''} /></td>
+        ${cols.map((c, idx) => {
+          const isEdit = state.editingCell && state.editingCell.id === item.id && state.editingCell.key === c.key;
+          const val = item[c.key];
+          if (isEdit) {
+            if (c.type === 'select') {
+              return `<td class="${idx===0?'sticky-col':''}"><select class="cell-select" data-cell-input="1" data-id="${esc(item.id)}" data-key="${esc(c.key)}">
+                ${(c.options || []).map(o => `<option value="${esc(o)}" ${val===o?'selected':''}>${esc(o)}</option>`).join('')}
+              </select></td>`;
+            }
+            const t = c.type === 'date' ? 'date' : c.type === 'number' ? 'number' : 'text';
+            const displayVal = Array.isArray(val) ? val.join(', ') : (val ?? '');
+            return `<td class="${idx===0?'sticky-col':''}"><input type="${t}" class="cell-input" data-cell-input="1" data-id="${esc(item.id)}" data-key="${esc(c.key)}" value="${esc(displayVal)}" /></td>`;
+          }
+          if (c.type === 'boolean') {
+            return `<td class="${idx===0?'sticky-col':''}"><div class="cell-inner" style="justify-content:center;">
+              <input type="checkbox" class="chk" data-bool-toggle="${esc(item.id)}" data-key="${esc(c.key)}" ${val ? 'checked' : ''} />
+            </div></td>`;
+          }
+          if (c.type === 'url') {
+            const u = safeUrl(val);
+            return `<td class="${idx===0?'sticky-col':''}"><div class="cell-inner" data-edit-cell="${esc(item.id)}" data-key="${esc(c.key)}">
+              ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" class="cell-link-btn" title="Open link" onclick="event.stopPropagation()">↗</a>` : ''}
+              <span class="cell-text" style="color:${u ? 'var(--accent-dark)' : 'var(--ink-3)'};">${esc(u ? getHost(u) : 'Add URL')}</span>
+            </div></td>`;
+          }
+          if (c.key === 'status') {
+            return `<td class="${idx===0?'sticky-col':''}"><div class="cell-inner" data-edit-cell="${esc(item.id)}" data-key="${esc(c.key)}">
+              <span class="tag-pill status-${esc(String(val||'Saved').replace(/\s+/g,''))}" style="padding:3px 10px;font-size:11.5px;">${esc(val||'Saved')}</span>
+            </div></td>`;
+          }
+          const txt = Array.isArray(val) ? val.join(', ') : String(val ?? '');
+          return `<td class="${idx===0?'sticky-col':''}"><div class="cell-inner" data-edit-cell="${esc(item.id)}" data-key="${esc(c.key)}">
+            <span class="cell-text" style="${idx===0?'font-weight:700;':''}${!txt?'color:var(--ink-3);':''}">${esc(txt || '—')}</span>
+          </div></td>`;
+        }).join('')}
+        <td><div class="cell-inner" style="justify-content:center;gap:4px;">
+          <button class="cell-link-btn" style="background:var(--surface-soft);color:var(--ink-2);" data-edit="${esc(item.id)}" title="Open card editor">✎</button>
+          <button class="cell-link-btn" style="background:${item.starred?'#fef3c7':'var(--surface-soft)'};color:${item.starred?'#b45309':'var(--ink-3)'};" data-star="${esc(item.id)}" title="Star">${item.starred?'★':'☆'}</button>
+        </div></td>
+      </tr>
+    `).join('')}</tbody>`;
+
+    const stCounts = {
+      total: state.items.length,
+      applied: state.items.filter(i => ['Applied','OA','Interview','Offer'].includes(i.status)).length,
+      interview: state.items.filter(i => i.status === 'Interview').length,
+      offer: state.items.filter(i => i.status === 'Offer').length,
+      starred: state.items.filter(i => i.starred).length
+    };
+    container.innerHTML = `
+      <div class="stat-strip">
+        <span class="stat-chip">Total <strong>${stCounts.total}</strong></span>
+        <span class="stat-chip">Active <strong>${stCounts.applied}</strong></span>
+        <span class="stat-chip">Interview <strong>${stCounts.interview}</strong></span>
+        <span class="stat-chip">Offer <strong>${stCounts.offer}</strong></span>
+        <span class="stat-chip">Starred <strong>${stCounts.starred}</strong></span>
+      </div>
+      <div class="sheet-shell">
+        <div class="sheet-toolbar">
+          <div class="sheet-toolbar-left">
+            ${statusFilters}
+            ${bulkBar}
+          </div>
+          <div class="sheet-toolbar-right">
+            <button class="mini-btn" id="btnSheetAddField">+ Field</button>
+            <button class="mini-btn" id="btnSheetCsv">Export CSV</button>
+            <button class="mini-btn blue" id="btnSheetAddRow">+ Row</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="sheet">${thead}${items.length ? tbody : `<tbody><tr><td colspan="${cols.length+2}" style="text-align:center;padding:34px;color:var(--ink-3);">No rows match. Add a row or import CSV / JSON.</td></tr></tbody>`}</table>
+        </div>
+        <div class="add-row-bar">
+          <span>Click any cell to edit inline · Tap ↗ to open links</span>
+          <strong>${items.length} / ${state.items.length} rows</strong>
+        </div>
+      </div>
+    `;
+
+    // Events
+    container.querySelector('#sheetStatusFilter')?.addEventListener('change', (e) => { state.filterStatus = e.target.value; render(); });
+    container.querySelector('#btnSheetAddField')?.addEventListener('click', () => { state.view = 'fields'; render(); });
+    container.querySelector('#btnSheetCsv')?.addEventListener('click', exportCSV);
+    container.querySelector('#btnSheetAddRow')?.addEventListener('click', () => {
+      const n = { id: uid(), starred: false, createdAt: new Date().toISOString(), company: 'New Company', role: 'New Role', status: getStatusOptions()[0] || 'Saved' };
+      state.items.unshift(n);
+      persistItems();
+      state.editingCell = { id: n.id, key: 'company' };
+      render();
+    });
+    container.querySelector('#chkAll')?.addEventListener('change', (e) => {
+      if (e.target.checked) items.forEach(i => state.selectedIds.add(i.id));
+      else state.selectedIds.clear();
+      render();
+    });
+    container.querySelectorAll('[data-row-chk]').forEach(ch => {
+      ch.addEventListener('change', () => {
+        if (ch.checked) state.selectedIds.add(ch.dataset.rowChk);
+        else state.selectedIds.delete(ch.dataset.rowChk);
+        render();
+      });
+    });
+    container.querySelector('#bulkStatusSel')?.addEventListener('change', (e) => {
+      if (!e.target.value) return;
+      state.items.forEach(i => { if (state.selectedIds.has(i.id)) i.status = e.target.value; });
+      persistItems();
+      toast(`Updated ${state.selectedIds.size} rows → ${e.target.value}`);
+      state.selectedIds.clear();
+      render();
+    });
+    container.querySelector('#btnBulkDelete')?.addEventListener('click', () => {
+      askConfirm('Delete selected rows?', `Remove ${state.selectedIds.size} items permanently?`, () => {
+        const snapshot = [...state.items];
+        const n = state.selectedIds.size;
+        state.items = state.items.filter(i => !state.selectedIds.has(i.id));
+        state.selectedIds.clear();
+        persistItems();
+        toast(`Deleted ${n}`, () => { state.items = snapshot; persistItems(); render(); toast('Restored'); });
+        render();
+      });
+    });
+    container.querySelectorAll('[data-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const k = th.dataset.sort;
+        if (state.sortKey === k) state.sortDir *= -1;
+        else { state.sortKey = k; state.sortDir = 1; }
+        render();
+      });
+    });
+    container.querySelectorAll('[data-bool-toggle]').forEach(ch => {
+      ch.addEventListener('change', () => {
+        const it = state.items.find(x => x.id === ch.dataset.boolToggle);
+        if (it) { it[ch.dataset.key] = ch.checked; persistItems(); }
+      });
+    });
+    container.querySelectorAll('[data-edit-cell]').forEach(el => {
+      el.addEventListener('click', () => {
+        state.editingCell = { id: el.dataset.editCell, key: el.dataset.key };
+        render();
+      });
+    });
+    container.querySelectorAll('[data-star]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const it = state.items.find(x => x.id === btn.dataset.star);
+        if (it) { it.starred = !it.starred; persistItems(); render(); }
+      });
+    });
+    container.querySelectorAll('[data-edit]').forEach(btn => {
+      btn.addEventListener('click', () => openItemModal(btn.dataset.edit));
+    });
+
+    const activeInp = container.querySelector('[data-cell-input]');
+    if (activeInp) {
+      activeInp.focus();
+      if (activeInp.select) activeInp.select();
+      const commit = () => {
+        const it = state.items.find(x => x.id === activeInp.dataset.id);
+        const key = activeInp.dataset.key;
+        const field = state.fields.find(f => f.key === key);
+        if (it && field) {
+          if (field.type === 'tags') it[key] = activeInp.value.split(',').map(s => s.trim()).filter(Boolean);
+          else if (field.type === 'number') it[key] = activeInp.value === '' ? '' : Number(activeInp.value);
+          else it[key] = activeInp.value.trim();
+          persistItems();
+        }
+        state.editingCell = null;
+        render();
+      };
+      activeInp.addEventListener('blur', commit);
+      activeInp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); activeInp.blur(); }
+        if (e.key === 'Escape') { state.editingCell = null; render(); }
+      });
+      if (activeInp.tagName === 'SELECT') activeInp.addEventListener('change', () => activeInp.blur());
+    }
+  };
+
+  /* ---------- View 3: Feature Adder (Dynamic Schema Builder) ---------- */
+  const renderFields = (container) => {
+    container.innerHTML = `
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Custom Fields</h2>
+            <p class="panel-sub">Add or toggle fields for Feed, Sheet, and AI JSON.</p>
+          </div>
+          <button class="mini-btn dark" id="btnGoPromptFromFields">Open AI Prompt →</button>
+        </div>
+
+        <label class="lbl">Quick Template Switcher</label>
+        <div class="preset-row">
+          <button class="mini-btn ${state.activePreset==='internships'?'blue':''}" data-preset="internships">Internships</button>
+          <button class="mini-btn ${state.activePreset==='hackathons'?'blue':''}" data-preset="hackathons">Hackathons</button>
+          <button class="mini-btn ${state.activePreset==='bookmarks'?'blue':''}" data-preset="bookmarks">Bookmarks / Links</button>
+        </div>
+
+        <div class="field-list">
+          ${state.fields.map((f, idx) => `
+            <div class="field-row">
+              <div class="field-info">
+                <span class="field-type-badge">${esc(f.type)}</span>
+                <div style="min-width:0;">
+                  <div class="field-name">${esc(f.label)}</div>
+                  <div class="field-key">${esc(f.key)}${f.options ? ' · ' + esc(f.options.join('/')) : ''}</div>
+                </div>
+              </div>
+              <div class="field-controls">
+                <button class="toggle-pill ${f.showFeed?'on':''}" data-toggle-vis="showFeed" data-idx="${idx}" title="Show in Feed">Feed</button>
+                <button class="toggle-pill ${f.showSheet?'on':''}" data-toggle-vis="showSheet" data-idx="${idx}" title="Show in Sheet">Sheet</button>
+                <button class="mini-btn" style="height:28px;padding:0 8px;" data-move-field="${idx}" data-dir="-1" ${idx===0?'disabled':''}>↑</button>
+                <button class="mini-btn" style="height:28px;padding:0 8px;" data-move-field="${idx}" data-dir="1" ${idx===state.fields.length-1?'disabled':''}>↓</button>
+                ${f.locked ? '' : `<button class="mini-btn danger" style="height:28px;padding:0 9px;" data-del-field="${idx}">×</button>`}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <label class="lbl">Add Custom Field</label>
+        <form id="addFieldForm" class="add-field-grid">
+          <div>
+            <label class="lbl">Label</label>
+            <input class="inp" id="nfLabel" placeholder="e.g. Recruiter Email" required />
+          </div>
+          <div>
+            <label class="lbl">Type</label>
+            <select class="sel" id="nfType">
+              <option value="text">Text</option>
+              <option value="url">URL (Clickable Link)</option>
+              <option value="date">Date</option>
+              <option value="number">Number</option>
+              <option value="select">Dropdown Select</option>
+              <option value="tags">Tags (comma list)</option>
+              <option value="boolean">Checkbox / Toggle</option>
+              <option value="textarea">Long Note</option>
+            </select>
+          </div>
+          <div id="nfOptsWrap" style="display:none;">
+            <label class="lbl">Dropdown Options</label>
+            <input class="inp" id="nfOpts" placeholder="High, Medium, Low" />
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="submit" class="mini-btn blue" style="width:100%;height:40px;justify-content:center;">+ Add Field</button>
+          </div>
+        </form>
+      </section>
+    `;
+
+    container.querySelector('#btnGoPromptFromFields')?.addEventListener('click', () => { state.view = 'prompt'; render(); });
+    container.querySelector('#nfType')?.addEventListener('change', (e) => {
+      container.querySelector('#nfOptsWrap').style.display = e.target.value === 'select' ? 'block' : 'none';
+    });
+    container.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.preset;
+        state.activePreset = p;
+        idbSetMeta('preset', p);
+        state.fields = JSON.parse(JSON.stringify(PRESETS[p]));
+        persistFields();
+        toast(`Switched schema → ${p}`);
+        render();
+      });
+    });
+    container.querySelectorAll('[data-toggle-vis]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = state.fields[Number(btn.dataset.idx)];
+        f[btn.dataset.toggleVis] = !f[btn.dataset.toggleVis];
+        persistFields();
+        render();
+      });
+    });
+    container.querySelectorAll('[data-move-field]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.moveField);
+        const j = i + Number(btn.dataset.dir);
+        if (j < 0 || j >= state.fields.length) return;
+        [state.fields[i], state.fields[j]] = [state.fields[j], state.fields[i]];
+        persistFields();
+        render();
+      });
+    });
+    container.querySelectorAll('[data-del-field]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.delField);
+        const f = state.fields[idx];
+        askConfirm('Remove field?', `Hide "${f.label}" from the schema? Existing data stays in records until exported.`, () => {
+          state.fields.splice(idx, 1);
+          persistFields();
+          toast(`Removed "${f.label}"`);
+          render();
+        });
+      });
+    });
+    container.querySelector('#addFieldForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const label = container.querySelector('#nfLabel').value.trim();
+      const type = container.querySelector('#nfType').value;
+      const key = slug(label);
+      if (state.fields.some(f => f.key === key)) {
+        toast('Field key already exists');
+        return;
+      }
+      const field = { key, label, type, showFeed: true, showSheet: true };
+      if (type === 'select') {
+        const raw = container.querySelector('#nfOpts').value;
+        field.options = raw.split(',').map(s => s.trim()).filter(Boolean);
+        if (!field.options.length) field.options = ['Option 1', 'Option 2'];
+      }
+      state.fields.push(field);
+      persistFields();
+      toast(`Added field "${label}"`);
+      render();
+    });
+  };
+
+  /* ---------- View 4: AI Prompt Builder for JSON ---------- */
+  const buildAiPrompt = (rawMsg) => {
+    const schemaObj = {};
+    state.fields.forEach(f => {
+      if (f.type === 'select') schemaObj[f.key] = (f.options || []).join(' | ');
+      else if (f.type === 'url') schemaObj[f.key] = 'https://... (full clickable URL)';
+      else if (f.type === 'date') schemaObj[f.key] = 'YYYY-MM-DD or ""';
+      else if (f.type === 'tags') schemaObj[f.key] = ['tag1', 'tag2'];
+      else if (f.type === 'boolean') schemaObj[f.key] = false;
+      else if (f.type === 'number') schemaObj[f.key] = 0;
+      else schemaObj[f.key] = f.label;
+    });
+
+    return `You are a strict JSON formatter for InternVault.
+Convert the raw scheduled message(s) below into a VALID JSON ARRAY of objects so I can paste it directly into my app.
+
+RULES:
+1. Output ONLY raw valid JSON array (no markdown commentary before or after).
+2. Always include full clickable URLs starting with "https://" (never shorten or strip links).
+3. Use ISO dates "YYYY-MM-DD" for deadlines (if missing, use "").
+4. Use ONLY the exact keys below. Add a field only if clearly useful.
+5. Keep notes ultra-concise (1-2 clean sentences max).
+6. For multiple opportunities in one message, return one object per opportunity inside the array.
+
+EXACT SCHEMA:
+${JSON.stringify([schemaObj], null, 2)}
+
+RAW MESSAGE(S) TO FORMAT:
+${rawMsg.trim() ? rawMsg.trim() : '[Paste your WhatsApp / Telegram / Email internship messages here]'}`;
+  };
+
+  const renderPrompt = (container) => {
+    const promptStr = buildAiPrompt(state.rawMessageDraft);
+    container.innerHTML = `
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">AI Prompt for Clean JSON</h2>
+            <p class="panel-sub">Paste raw messages to generate a clean JSON prompt synced to your fields.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="mini-btn" id="btnPromptToImport">Import JSON →</button>
+            <button class="mini-btn blue" id="btnCopyPrompt">Copy Prompt</button>
+          </div>
+        </div>
+
+        <label class="lbl">Optional: Paste Raw Scheduled Message(s)</label>
+        <textarea class="txt" id="rawMsgInput" placeholder="e.g. Google SWE Intern 2027 dropped! Stipend 1L/mo, apply by 30 Dec: https://careers.google.com ...">${esc(state.rawMessageDraft)}</textarea>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin:14px 0 6px;">
+          <label class="lbl" style="margin:0;">Ready-to-Copy Prompt</label>
+          <span style="font-size:11.5px;color:var(--ink-3);font-weight:600;">${state.fields.length} active fields</span>
+        </div>
+        <textarea class="txt mono-area" id="generatedPrompt" readonly>${esc(promptStr)}</textarea>
+      </section>
+    `;
+
+    const rawInp = container.querySelector('#rawMsgInput');
+    const outBox = container.querySelector('#generatedPrompt');
+    rawInp?.addEventListener('input', () => {
+      state.rawMessageDraft = rawInp.value;
+      outBox.value = buildAiPrompt(state.rawMessageDraft);
+    });
+    container.querySelector('#btnCopyPrompt')?.addEventListener('click', () => copyText(outBox.value));
+    container.querySelector('#btnPromptToImport')?.addEventListener('click', () => openIoModal('import'));
+  };
+
+  /* ---------- Add / Edit Item Modal ---------- */
+  let addMode = 'single';
+  let batchDrafts = [];
+
+  const blankBatchRow = () => ({
+    company: '', role: '', stipend: '', link: '', deadline: '', status: getStatusOptions()[0] || 'Saved'
+  });
+
+  const openItemModal = (id, mode = 'single') => {
+    const isEdit = Boolean(id);
+    addMode = isEdit ? 'single' : mode;
+    if (!isEdit && addMode === 'batch' && !batchDrafts.length) {
+      batchDrafts = [blankBatchRow(), blankBatchRow(), blankBatchRow()];
+    }
+    const existing = isEdit ? state.items.find(x => x.id === id) : null;
+    document.getElementById('itemModalTitle').textContent = isEdit ? 'Edit Entry' : (addMode === 'batch' ? 'Add Multiple' : 'Add Entry');
+    const form = document.getElementById('itemForm');
+
+    const modeTabs = !isEdit ? `
+      <div class="seg-tabs" style="margin-bottom:14px;">
+        <button type="button" class="seg-tab ${addMode==='single'?'active':''}" id="tabAddSingle">Single</button>
+        <button type="button" class="seg-tab ${addMode==='batch'?'active':''}" id="tabAddBatch">Multiple</button>
+      </div>
+    ` : '';
+
+    if (!isEdit && addMode === 'batch') {
+      const statuses = getStatusOptions();
+      form.innerHTML = `
+        ${modeTabs}
+        <div id="batchRowsWrap" style="display:flex;flex-direction:column;gap:8px;max-height:44vh;overflow-y:auto;padding-right:2px;">
+          ${batchDrafts.map((r, i) => `
+            <div class="batch-row" data-bidx="${i}">
+              <input class="inp" data-bf="company" placeholder="Company" value="${esc(r.company)}" />
+              <input class="inp" data-bf="role" placeholder="Role" value="${esc(r.role)}" />
+              <input class="inp batch-stipend" data-bf="stipend" placeholder="Stipend" value="${esc(r.stipend)}" />
+              <button type="button" class="mini-btn danger" style="height:34px;padding:0 9px;" data-bdel="${i}" title="Remove row">×</button>
+              <div class="batch-row-2">
+                <input class="inp" data-bf="link" placeholder="https://apply-link..." value="${esc(r.link)}" />
+                <select class="sel" data-bf="status" style="padding:7px 8px;font-size:12.5px;border-radius:10px;">
+                  ${statuses.map(st => `<option value="${esc(st)}" ${r.status===st?'selected':''}>${esc(st)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+          <button type="button" class="mini-btn" id="btnAddBatchRow">+ Another Row</button>
+          <button type="button" class="mini-btn" id="btnToggleQuickPaste">Quick Paste Lines</button>
+        </div>
+        <div id="quickPasteBox" style="display:none;margin-top:10px;">
+          <label class="lbl">One per line: Company | Role | Stipend | Link</label>
+          <textarea class="txt" id="quickPasteLines" style="min-height:82px;font-size:12.5px;" placeholder="Google | SWE Intern | ₹1.1L | https://careers.google.com&#10;Uber | ML Intern | ₹1.5L | https://uber.com/careers"></textarea>
+          <button type="button" class="mini-btn dark" id="btnParseLines" style="margin-top:6px;">Fill Rows from Text</button>
+        </div>
+        <div class="modal-foot">
+          <span style="font-size:12px;color:var(--ink-3);font-weight:600;">Duplicates auto-skipped</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="mini-btn" data-close="itemModal">Cancel</button>
+            <button type="submit" class="mini-btn blue" style="padding:0 18px;">Save All</button>
+          </div>
+        </div>
+      `;
+
+      const syncBatch = () => {
+        form.querySelectorAll('.batch-row').forEach(el => {
+          const i = Number(el.dataset.bidx);
+          el.querySelectorAll('[data-bf]').forEach(inp => {
+            batchDrafts[i][inp.dataset.bf] = inp.value;
+          });
+        });
+      };
+
+      form.querySelector('#tabAddSingle')?.addEventListener('click', () => { syncBatch(); openItemModal(null, 'single'); });
+      form.querySelector('#tabAddBatch')?.addEventListener('click', () => { syncBatch(); openItemModal(null, 'batch'); });
+      form.querySelector('#tabAddSingle')?.addEventListener('click', () => openItemModal(null, 'single'));
+    form.querySelector('#tabAddBatch')?.addEventListener('click', () => openItemModal(null, 'batch'));
+    form.querySelector('[data-close="itemModal"]')?.addEventListener('click', () => closeModal('itemModal'));
+      form.querySelector('#btnAddBatchRow')?.addEventListener('click', () => {
+        syncBatch(); batchDrafts.push(blankBatchRow()); openItemModal(null, 'batch');
+      });
+      form.querySelectorAll('[data-bdel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          syncBatch();
+          if (batchDrafts.length > 1) batchDrafts.splice(Number(btn.dataset.bdel), 1);
+          openItemModal(null, 'batch');
+        });
+      });
+      form.querySelector('#btnToggleQuickPaste')?.addEventListener('click', () => {
+        const box = form.querySelector('#quickPasteBox');
+        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+      });
+      form.querySelector('#btnParseLines')?.addEventListener('click', () => {
+        const raw = form.querySelector('#quickPasteLines').value.trim();
+        if (!raw) return;
+        const parsed = raw.split(/\n+/).map(l => l.trim()).filter(Boolean).map(line => {
+          const parts = line.split(/\s*[|\t,]\s*/);
+          return {
+            company: parts[0] || '',
+            role: parts[1] || '',
+            stipend: parts[2] || '',
+            link: parts[3] || '',
+            deadline: '',
+            status: getStatusOptions()[0] || 'Saved'
+          };
+        }).filter(r => r.company);
+        if (parsed.length) {
+          batchDrafts = parsed;
+          toast(`Loaded ${parsed.length} rows`);
+          openItemModal(null, 'batch');
+        }
+      });
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        syncBatch();
+        const existingKeys = new Set(state.items.map(x => `${String(x.company||'').toLowerCase()}|${String(x.role||'').toLowerCase()}`));
+        const toAdd = [];
+        let skipped = 0;
+        batchDrafts.forEach(r => {
+          const company = r.company.trim();
+          const role = r.role.trim();
+          if (!company && !role) return;
+          const dupKey = `${company.toLowerCase()}|${role.toLowerCase()}`;
+          if (existingKeys.has(dupKey)) { skipped++; return; }
+          existingKeys.add(dupKey);
+          toAdd.push({
+            id: uid(), createdAt: new Date().toISOString(), starred: false,
+            company: company || 'Untitled', role: role || 'Opportunity',
+            stipend: r.stipend.trim(), link: r.link.trim(),
+            status: r.status || getStatusOptions()[0] || 'Saved', location: '', deadline: '', tags: [], notes: ''
+          });
+        });
+        if (!toAdd.length) { toast(skipped ? 'All rows already saved' : 'Fill at least one company'); return; }
+        state.items = [...toAdd, ...state.items];
+        batchDrafts = [];
+        persistItems();
+        closeModal('itemModal');
+        toast(`Added ${toAdd.length}${skipped ? ` (${skipped} skipped)` : ''}`);
+        render();
+      };
+      document.getElementById('itemModal').classList.add('open');
+      return;
+    }
+
+    const fieldsHtml = state.fields.map(f => {
+      const val = existing ? existing[f.key] : (f.key === 'status' ? (getStatusOptions()[0] || 'Saved') : '');
+      const span = (f.type === 'textarea' || f.type === 'url' || f.type === 'tags') ? 'form-span' : '';
+      if (f.type === 'select') {
+        return `<div class="${span}"><label class="lbl">${esc(f.label)}</label><select class="sel" name="${esc(f.key)}">
+          ${(f.options || []).map(o => `<option value="${esc(o)}" ${val===o?'selected':''}>${esc(o)}</option>`).join('')}
+        </select></div>`;
+      }
+      if (f.type === 'textarea') {
+        return `<div class="${span}"><label class="lbl">${esc(f.label)}</label><textarea class="txt" name="${esc(f.key)}" placeholder="Short notes or next step...">${esc(val ?? '')}</textarea></div>`;
+      }
+      if (f.type === 'boolean') {
+        return `<div style="display:flex;align-items:center;gap:8px;padding-top:20px;">
+          <input type="checkbox" class="chk" id="mf_${esc(f.key)}" name="${esc(f.key)}" ${val ? 'checked' : ''} />
+          <label for="mf_${esc(f.key)}" style="font-size:13.5px;font-weight:600;cursor:pointer;">${esc(f.label)}</label>
+        </div>`;
+      }
+      const typeAttr = f.type === 'date' ? 'date' : f.type === 'number' ? 'number' : f.type === 'url' ? 'url' : 'text';
+      const disp = Array.isArray(val) ? val.join(', ') : (val ?? '');
+      const ph = f.type === 'url' ? 'https://...' : f.type === 'tags' ? 'remote, summer-27, swe' : '';
+      return `<div class="${span}"><label class="lbl">${esc(f.label)}</label><input class="inp" type="${typeAttr}" name="${esc(f.key)}" value="${esc(disp)}" placeholder="${ph}" ${f.required ? 'required' : ''} /></div>`;
+    }).join('');
+
+    form.innerHTML = `
+      ${modeTabs}
+      <div class="form-grid two">
+        ${fieldsHtml}
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" class="chk" id="mf_starred" name="_starred" ${existing?.starred ? 'checked' : ''} />
+          <label for="mf_starred" style="font-size:13.5px;font-weight:600;cursor:pointer;">★ Star / Pin to highlights</label>
+        </div>
+      </div>
+      <div class="modal-foot">
+        ${isEdit ? `<button type="button" class="mini-btn danger" id="btnDelItem">Delete</button>` : `<span></span>`}
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="mini-btn" data-close="itemModal">Cancel</button>
+          <button type="submit" class="mini-btn blue" style="padding:0 18px;">${isEdit ? 'Save Changes' : 'Save Entry'}</button>
+        </div>
+      </div>
+    `;
+
+    form.querySelector('[data-close="itemModal"]')?.addEventListener('click', () => closeModal('itemModal'));
+    form.querySelector('#btnDelItem')?.addEventListener('click', () => {
+      askConfirm('Delete entry?', `Remove "${existing.company} — ${existing.role}" permanently?`, () => {
+        const snapshot = [...state.items];
+        state.items = state.items.filter(x => x.id !== id);
+        persistItems();
+        closeModal('itemModal');
+        toast('Deleted', () => { state.items = snapshot; persistItems(); render(); toast('Restored'); });
+        render();
+      });
+    });
+
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const obj = existing ? { ...existing } : { id: uid(), createdAt: new Date().toISOString() };
+      state.fields.forEach(f => {
+        const el = form.elements[f.key];
+        if (!el) return;
+        if (f.type === 'boolean') obj[f.key] = el.checked;
+        else if (f.type === 'tags') obj[f.key] = el.value.split(',').map(s => s.trim()).filter(Boolean);
+        else if (f.type === 'number') obj[f.key] = el.value === '' ? '' : Number(el.value);
+        else obj[f.key] = el.value.trim();
+      });
+      obj.starred = form.elements['_starred'].checked;
+      if (!isEdit) state.items.unshift(obj);
+      else {
+        const i = state.items.findIndex(x => x.id === id);
+        if (i >= 0) state.items[i] = obj;
+      }
+      persistItems();
+      closeModal('itemModal');
+      toast(isEdit ? 'Saved changes' : 'Saved');
+      render();
+    };
+
+    document.getElementById('itemModal').classList.add('open');
+  };
+
+  /* ---------- Import / Export JSON & CSV ---------- */
+  const parseCSV = (text) => {
+    const rows = [];
+    let row = [], cell = '', inQ = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
+      if (inQ) {
+        if (ch === '"' && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cell += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === ',') { row.push(cell); cell = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && next === '\n') i++;
+          row.push(cell);
+          if (row.some(c => c.trim() !== '')) rows.push(row);
+          row = []; cell = '';
+        } else cell += ch;
+      }
+    }
+    row.push(cell);
+    if (row.some(c => c.trim() !== '')) rows.push(row);
+    if (rows.length < 2) return [];
+    const headers = rows[0].map(h => h.trim());
+    return rows.slice(1).map(r => {
+      const o = {};
+      headers.forEach((h, idx) => { o[slug(h)] = (r[idx] ?? '').trim(); });
+      return o;
+    });
+  };
+
+  const detectAndImport = (raw, mode) => {
+    const trimmed = String(raw || '').trim();
+    if (!trimmed) { toast('Paste JSON or CSV first'); return false; }
+
+    let parsed = [];
+    // Strip markdown code fences if pasted directly from AI
+    const cleaned = trimmed.replace(/^```(?:json|csv)?\s*/i, '').replace(/\s*```$/i, '').trim();
+
+    if (cleaned.startsWith('[') || cleaned.startsWith('{')) {
+      try {
+        const res = JSON.parse(cleaned);
+        parsed = Array.isArray(res) ? res : [res];
+      } catch (err) {
+        toast('Invalid JSON syntax');
+        return false;
+      }
+    } else {
+      parsed = parseCSV(cleaned);
+    }
+
+    if (!parsed.length) { toast('No valid records found'); return false; }
+
+    // Auto-add any new keys into Feature Adder
+    const knownKeys = new Set(state.fields.map(f => f.key).concat(['id', 'starred', 'createdAt', 'createdat']));
+    let addedFields = 0;
+    const normalized = parsed.map(rec => {
+      const out = {
+        id: rec.id || uid(),
+        createdAt: rec.createdAt || new Date().toISOString(),
+        starred: Boolean(rec.starred === true || rec.starred === 'true')
+      };
+      Object.entries(rec).forEach(([k, v]) => {
+        const nk = k === 'createdAt' ? 'createdAt' : slug(k);
+        if (nk === 'id' || nk === 'starred' || nk === 'createdat') return;
+        if (!knownKeys.has(nk)) {
+          knownKeys.add(nk);
+          const isUrl = typeof v === 'string' && /^https?:\/\//i.test(v.trim());
+          state.fields.push({
+            key: nk,
+            label: k.replace(/[_-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+            type: isUrl ? 'url' : Array.isArray(v) ? 'tags' : (typeof v === 'boolean' ? 'boolean' : 'text'),
+            showFeed: true,
+            showSheet: true
+          });
+          addedFields++;
+        }
+        out[nk] = nk === 'tags' && typeof v === 'string'
+          ? v.split(',').map(s => s.trim()).filter(Boolean)
+          : v;
+      });
+      if (!out.status) out.status = getStatusOptions()[0] || 'Saved';
+      return out;
+    });
+
+    let skippedDup = 0;
+    let finalAdded = normalized;
+    if (mode === 'replace') {
+      state.items = normalized;
+    } else {
+      const seen = new Set(state.items.map(x => `${String(x.company||'').toLowerCase()}|${String(x.role||'').toLowerCase()}`));
+      finalAdded = normalized.filter(x => {
+        const k = `${String(x.company||'').toLowerCase()}|${String(x.role||'').toLowerCase()}`;
+        if (seen.has(k)) { skippedDup++; return false; }
+        seen.add(k);
+        return true;
+      });
+      state.items = [...finalAdded, ...state.items];
+    }
+
+    persistItems();
+    persistFields();
+    toast(`Imported ${finalAdded.length}${skippedDup ? ` (${skippedDup} dup skipped)` : ''}${addedFields ? ` · +${addedFields} fields` : ''}`);
+    closeModal('ioModal');
+    render();
+    return true;
+  };
+
+  const downloadBlob = (content, filename, mime) => {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const exportJSON = () => {
+    const payload = { exportedAt: new Date().toISOString(), fields: state.fields, items: state.items };
+    downloadBlob(JSON.stringify(payload, null, 2), 'internvault-backup.json', 'application/json');
+    toast('Downloaded JSON backup');
+  };
+
+  const exportCSV = () => {
+    const cols = state.fields.map(f => f.key);
+    const header = cols.join(',');
+    const escCsv = (v) => {
+      const s = Array.isArray(v) ? v.join('; ') : String(v ?? '');
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const rows = state.items.map(it => cols.map(k => escCsv(it[k])).join(','));
+    downloadBlob([header, ...rows].join('\n'), 'internvault-sheet.csv', 'text/csv;charset=utf-8;');
+    toast('Downloaded CSV sheet');
+  };
+
+  const openIoModal = (tab = 'import') => {
+    state.ioTab = tab;
+    renderIoBody();
+    document.getElementById('ioModal').classList.add('open');
+  };
+
+  const renderIoBody = () => {
+    document.querySelectorAll('#ioTabs .seg-tab').forEach(b => b.classList.toggle('active', b.dataset.iotab === state.ioTab));
+    const body = document.getElementById('ioBody');
+    if (state.ioTab === 'import') {
+      body.innerHTML = `
+        <div class="dropzone" id="fileDrop">
+          <strong>Drop .json or .csv file</strong> or click to browse
+          <input type="file" id="filePicker" accept=".json,.csv,.txt" style="display:none;" />
+        </div>
+        <label class="lbl">Or Paste JSON / CSV (AI output supported)</label>
+        <textarea class="txt mono-area" id="importPaste" style="min-height:150px;" placeholder='[{"company":"Stripe","role":"SWE Intern","link":"https://stripe.com/jobs"}]'></textarea>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink-2);cursor:pointer;">
+            <input type="checkbox" class="chk" id="replaceChk" /> Replace existing data
+          </label>
+          <button class="mini-btn blue" id="btnRunImport" style="height:38px;padding:0 20px;">Import Now</button>
+        </div>
+      `;
+      const drop = body.querySelector('#fileDrop');
+      const picker = body.querySelector('#filePicker');
+      const paste = body.querySelector('#importPaste');
+      drop.addEventListener('click', () => picker.click());
+      drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('drag'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('drag'));
+      drop.addEventListener('drop', (e) => {
+        e.preventDefault(); drop.classList.remove('drag');
+        const f = e.dataTransfer.files[0];
+        if (f) f.text().then(t => { paste.value = t; toast(`Loaded ${f.name}`); });
+      });
+      picker.addEventListener('change', () => {
+        const f = picker.files[0];
+        if (f) f.text().then(t => { paste.value = t; toast(`Loaded ${f.name}`); });
+      });
+      body.querySelector('#btnRunImport').addEventListener('click', () => {
+        const mode = body.querySelector('#replaceChk').checked ? 'replace' : 'merge';
+        detectAndImport(paste.value, mode);
+      });
+    } else {
+      body.innerHTML = `
+        <div style="display:grid;gap:10px;">
+          <button class="mini-btn blue" id="btnExpJson" style="height:44px;justify-content:center;">Download JSON (${state.items.length} items)</button>
+          <button class="mini-btn dark" id="btnExpCsv" style="height:44px;justify-content:center;">Download Excel-ready CSV</button>
+          <button class="mini-btn" id="btnCopyJsonAll" style="height:44px;justify-content:center;">Copy All JSON to Clipboard</button>
+          <div style="height:1px;background:var(--line);margin:6px 0;"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="mini-btn" id="btnRestoreSample" style="flex:1;height:40px;justify-content:center;">Restore Samples</button>
+            <button class="mini-btn danger" id="btnClearAll" style="flex:1;height:40px;justify-content:center;">Clear Database</button>
+          </div>
+        </div>
+      `;
+      body.querySelector('#btnExpJson').addEventListener('click', exportJSON);
+      body.querySelector('#btnExpCsv').addEventListener('click', exportCSV);
+      body.querySelector('#btnCopyJsonAll').addEventListener('click', () => copyText(JSON.stringify(state.items, null, 2)));
+      body.querySelector('#btnRestoreSample').addEventListener('click', () => {
+        state.items = JSON.parse(JSON.stringify(SAMPLE_ITEMS));
+        state.fields = JSON.parse(JSON.stringify(PRESETS.internships));
+        state.activePreset = 'internships';
+        persistItems(); persistFields(); idbSetMeta('preset', 'internships');
+        closeModal('ioModal'); toast('Samples restored'); render();
+      });
+      body.querySelector('#btnClearAll').addEventListener('click', () => {
+        askConfirm('Clear all saved data?', 'This deletes every record from this device.', () => {
+          state.items = []; state.selectedIds.clear(); persistItems();
+          closeModal('ioModal'); toast('Database cleared'); render();
+        });
+      });
+    }
+  };
+
+  /* ---------- Modal helpers ---------- */
+  const closeModal = (id) => document.getElementById(id).classList.remove('open');
+  const askConfirm = (title, desc, fn) => {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmDesc').textContent = desc;
+    state.confirmAction = fn;
+    document.getElementById('confirmModal').classList.add('open');
+  };
+
+  /* ---------- Global Bindings & Boot ---------- */
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.view = btn.dataset.view;
+      state.editingCell = null;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+  document.getElementById('btnQuickAdd').addEventListener('click', () => openItemModal(null));
+  document.getElementById('btnImportTop').addEventListener('click', () => openIoModal('import'));
+  document.getElementById('btnDuePill').addEventListener('click', () => {
+    state.onlyDue = !state.onlyDue;
+    toast(state.onlyDue ? 'Showing deadlines ≤ 10 days' : 'Showing all items');
+    render();
+  });
+  document.getElementById('btnSearchToggle').addEventListener('click', () => {
+    const w = document.getElementById('searchWrap');
+    w.classList.toggle('open');
+    if (w.classList.contains('open')) document.getElementById('searchInput').focus();
+  });
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    state.query = e.target.value;
+    render();
+  });
+  document.getElementById('btnClearSearch').addEventListener('click', () => {
+    state.query = '';
+    document.getElementById('searchInput').value = '';
+    render();
+  });
+  document.querySelectorAll('#ioTabs .seg-tab').forEach(b => {
+    b.addEventListener('click', () => { state.ioTab = b.dataset.iotab; renderIoBody(); });
+  });
+  document.querySelectorAll('[data-close]').forEach(b => {
+    b.addEventListener('click', () => closeModal(b.dataset.close));
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(bd => {
+    bd.addEventListener('click', (e) => { if (e.target === bd) bd.classList.remove('open'); });
+  });
+  document.getElementById('confirmOkBtn').addEventListener('click', () => {
+    closeModal('confirmModal');
+    if (state.confirmAction) { state.confirmAction(); state.confirmAction = null; }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      const w = document.getElementById('searchWrap');
+      w.classList.add('open');
+      document.getElementById('searchInput').focus();
+    }
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+
+  (async function init() {
+    await openDB();
+    const savedFields = await idbGetMeta('fields');
+    const savedPreset = await idbGetMeta('preset');
+    const savedItems = await idbGetAll('items');
+    state.activePreset = savedPreset || 'internships';
+    state.fields = (Array.isArray(savedFields) && savedFields.length) ? savedFields : JSON.parse(JSON.stringify(PRESETS.internships));
+    state.items = (Array.isArray(savedItems) && savedItems.length) ? savedItems : JSON.parse(JSON.stringify(SAMPLE_ITEMS));
+    if (!savedItems || !savedItems.length) persistItems();
+    if (!savedFields || !savedFields.length) persistFields();
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
